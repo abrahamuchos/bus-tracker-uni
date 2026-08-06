@@ -31,12 +31,14 @@ class RouteResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'polyline_encoded' => $this->polyline_encoded,
+            'polylineEncoded' => $this->polyline_encoded,
             'origin' => [
+                'name' => $this->origin_name,
                 'lat' => (float)$this->origin_lat,
                 'lng' => (float)$this->origin_lng,
             ],
             'destination' => [
+                'name' => $this->destination_name,
                 'lat' => (float)$this->destination_lat,
                 'lng' => (float)$this->destination_lng
             ]

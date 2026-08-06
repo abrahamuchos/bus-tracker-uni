@@ -39,10 +39,10 @@ class BusLocationUpdated implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-          'trip_id' => $this->busLocation->trip_id,
+          'tripId' => $this->busLocation->trip_id,
           'lat' => (float) $this->busLocation->lat,
           'lng' => (float) $this->busLocation->lng,
-          'recorded_at' => now()->toIso8601String(),
+          'recordedAt' => now()->toIso8601String(),
         ];
     }
 }

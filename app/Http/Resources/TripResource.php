@@ -25,7 +25,8 @@ class TripResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'bus_plate' => $this->bus_plate,
+            'busPlate' => $this->bus_plate,
+            'status' => $this->status,
             'route' => new RouteResource($this->whenLoaded('route'))
         ];
     }
