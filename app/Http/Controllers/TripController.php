@@ -6,8 +6,6 @@ use App\Enums\TripStatus;
 use App\Http\Resources\TripResource;
 use App\Models\Trip;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use function Pest\Laravel\json;
 
 class TripController extends Controller
 {
