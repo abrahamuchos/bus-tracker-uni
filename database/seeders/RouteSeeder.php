@@ -4,34 +4,63 @@ namespace Database\Seeders;
 
 use App\Models\Route;
 use App\Support\PolylineEncoder;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
 class RouteSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     * @throws FileNotFoundException
      */
     public function run(): void
     {
-        // Puntos aproximados: Plaza Venezuela -> Av. Libertador -> Ciudad Universitaria (UCV)
-        $points = [
-            [10.4952, -66.8891], // Plaza Venezuela
-            [10.4918, -66.8894],
-            [10.4885, -66.8898],
-            [10.4860, -66.8901],
-            [10.4831, -66.8907], // UCV - Ciudad Universitaria
-        ];
+        // Puntos para: La California -> Plaza las Americas
+        $route = $this->_getRoute('docs/maps/ruta-la-california-plaza-las-americas/Google Polyline - La California - Plaza las Americas - Sector Campo Rico -_ Caracas (6.7km).com');
 
         Route::create([
-            'name' => 'Plaza Venezuela - Ciudad Universitaria (UCV)',
-            'polyline_encoded' => PolylineEncoder::encode($points),
-            'origin_name' => 'Plaza Venezuela',
-            'origin_lat' => $points[0][0],
-            'origin_lng' => $points[0][1],
-            'destination_name' => 'Ciudad Universitaria (UCV)',
-            'destination_lat' => end($points)[0],
-            'destination_lng' => end($points)[1],
+            'name' => 'La California - Plaza Las Américas (Campo Rico)',
+//              En caso de no tener el polyline dar $points [[lat, lng], [lat, lng], ...]
+//            'polyline_encoded' => PolylineEncoder::encode($points),
+            'polyline_encoded' => $route['polylineEncoded'],
+            'origin_name' => 'La California',
+            'origin_lat' => $route['origin']['lat'],
+            'origin_lng' => $route['origin']['lng'],
+            'destination_name' => 'Plaza Las Américas (Campo Rico)',
+            'destination_lat' => $route['destination']['lat'],
+            'destination_lng' => $route['destination']['lng'],
         ]);
 
+    }
+
+    /**
+     * @param string $path
+     *
+     * @return array
+     * @throws FileNotFoundException
+     * @throws \Exception
+     */
+    private function _getRoute(string $path): array
+    {
+        $filePath = base_path($path);
+        if(!File::exists($filePath)){
+            throw new \Exception('Error en Seeder, archivo no encontrado');
+        }
+
+        $polylineEncoded = trim(File::get($filePath));
+        $decodedPoints = PolylineEncoder::decode($polylineEncoded);
+
+        return [
+            'polylineEncoded' => $polylineEncoded,
+            'origin' => [
+                'lat' => $decodedPoints[0][0],
+                'lng'  => $decodedPoints[0][1]
+            ],
+            'destination' => [
+                'lat' => end($decodedPoints)[0],
+                'lng'  => end($decodedPoints)[1]
+            ],
+        ];
     }
 }
